@@ -122,6 +122,9 @@
     text-align: left; width: 100%; transition: background .15s, color .15s;
   }
   .nav-item svg { width: 18px; height: 18px; flex: none; opacity: .85; }
+  .nav-step { flex:none; width:19px; height:19px; border-radius:6px; display:grid; place-items:center;
+    font-size:11px; font-weight:800; background:var(--surface-2); color:var(--faint); }
+  .nav-item.active .nav-step { background:var(--brand); color:#fff; }
   .nav-item:hover { background: var(--surface-2); color: var(--ink); }
   .nav-item.active { background: var(--brand-soft); color: var(--brand-ink); font-weight: 600; }
   .nav-item.active svg { opacity: 1; color: var(--brand); }
@@ -195,6 +198,21 @@
   .bar-track { height: 10px; background: var(--surface-2); border-radius: 20px; overflow: hidden; }
   .bar-fill { height: 100%; border-radius: 20px; width: 0; transition: width 1s cubic-bezier(.2,.7,.3,1); }
   .bar-val { font-size: 12.5px; font-weight: 700; text-align: right; }
+
+  /* stacked cause bars (diagnóstico) */
+  .legend { display:flex; flex-wrap:wrap; gap:12px 16px; margin-bottom:16px; }
+  .legend-item { display:flex; align-items:center; gap:7px; font-size:12px; color:var(--ink-2); font-weight:500; }
+  .legend-dot { width:11px; height:11px; border-radius:3px; flex:none; }
+  .stack { display:flex; flex-direction:column; gap:14px; }
+  .stack-row { display:grid; grid-template-columns:150px 1fr 44px; align-items:center; gap:12px; }
+  .stack-name { font-size:12.5px; font-weight:600; color:var(--ink); }
+  .stack-name small { display:block; font-size:11px; font-weight:500; color:var(--muted); }
+  .stack-track { height:22px; border-radius:7px; overflow:hidden; display:flex; background:var(--surface-2); }
+  .stack-seg { height:100%; width:0; transition:width .9s cubic-bezier(.2,.7,.3,1); }
+  .stack-seg:hover { filter:brightness(1.12); }
+  .stack-val { font-size:13px; font-weight:750; text-align:right; }
+  .diag-dom { display:inline-flex; align-items:center; gap:6px; font-weight:600; font-size:12.5px; }
+  .diag-dom .sw { width:9px; height:9px; border-radius:2px; flex:none; }
 
   /* donut / gauge */
   .gauge-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0; }
@@ -348,19 +366,23 @@
 
     <nav class="nav">
       <div class="nav-label">Ciclo del talento</div>
-      <button class="nav-item active" data-view="predict">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
-        Predicción de rotación <span class="nav-num">214</span>
-      </button>
-      <button class="nav-item" data-view="onboard">
+      <button class="nav-item active" data-view="onboard">
+        <span class="nav-step">1</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
         Onboarding sintético <span class="nav-num">VR</span>
       </button>
       <button class="nav-item" data-view="pulse">
+        <span class="nav-step">2</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-        Pulso diario <span class="nav-num">7.4</span>
+        Pulso & reportes <span class="nav-num">7.4</span>
+      </button>
+      <button class="nav-item" data-view="predict">
+        <span class="nav-step">3</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        Diagnóstico de rotación <span class="nav-num">6 áreas</span>
       </button>
       <button class="nav-item" data-view="wellness">
+        <span class="nav-step">4</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>
         Bienestar & wellness <span class="nav-num">12</span>
       </button>
@@ -392,83 +414,69 @@
 
     <div class="content">
 
-      <!-- ======================= PREDICT ======================= -->
-      <section class="view active" id="view-predict">
+      <!-- ================ DIAGNÓSTICO (Módulo 3) ================ -->
+      <section class="view" id="view-predict">
         <div class="page-head">
-          <div class="eyebrow">Módulo 3 · Modelo predictivo</div>
-          <h1>Anticipa quién renuncia — antes de que renuncie</h1>
-          <p>El modelo de N3.travel cruza antigüedad, ausentismo, encuestas de pulso y compensación para estimar el riesgo de salida por persona y por área, con 12 semanas de anticipación.</p>
+          <div class="eyebrow">Módulo 3 · Diagnóstico de causas</div>
+          <h1>Por qué se va tu gente — por área, no en promedio</h1>
+          <p>Ya sabes cuánta rotación tienes y en qué fechas. Lo que hoy no ves con precisión es <b>por qué</b> se va cada persona de cada área. N3.travel cruza señales operativas con los reportes anónimos por zona y descompone la rotación en sus causas reales — para que intervengas sobre la causa, no sobre el síntoma.</p>
+        </div>
+
+        <div class="insight">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v4M12 18v4M2 12h4M18 12h4M20 12a8 8 0 1 1-8-8"/></svg>
+          <p><b>El dato conocido vs. el dato accionable:</b> el "cuánto y cuándo" ya lo tienes empíricamente. El valor está en el "porqué por área" — es lo que te permite mover la aguja antes de la temporada de salidas.</p>
         </div>
 
         <div class="grid kpis">
           <div class="card kpi">
-            <div class="kpi-label">Colaboradores activos</div>
-            <div class="kpi-val tnum" data-count="4820">0</div>
-            <div class="kpi-sub"><span class="chip brand">6 áreas operativas</span></div>
+            <div class="kpi-label">Rotación anual actual</div>
+            <div class="kpi-val tnum"><span data-count="38" data-suffix="%">0</span></div>
+            <div class="kpi-sub"><span class="chip">dato que ya mides</span></div>
           </div>
           <div class="card kpi">
-            <div class="kpi-label">Riesgo alto de salida <span class="chip crit">Q3</span></div>
-            <div class="kpi-val tnum" data-count="214">0</div>
-            <div class="kpi-sub trend-up">▲ 18 vs. trimestre anterior</div>
+            <div class="kpi-label">Causa #1 de salida (global)</div>
+            <div class="kpi-val" style="font-size:21px;letter-spacing:-.4px">Dobles turnos</div>
+            <div class="kpi-sub trend-up">31% de las bajas del último año</div>
           </div>
           <div class="card kpi">
-            <div class="kpi-label">Rotación anual proyectada</div>
-            <div class="kpi-val tnum"><span data-count="24" data-suffix="%">0</span></div>
-            <div class="kpi-sub trend-down is-good">▼ desde 38% · meta N3: 24%</div>
+            <div class="kpi-label">Áreas en foco <span class="chip crit">crítico</span></div>
+            <div class="kpi-val tnum" data-count="2">0</div>
+            <div class="kpi-sub">A&amp;B y Housekeeping concentran el riesgo</div>
           </div>
           <div class="card kpi">
-            <div class="kpi-label">Costo de reemplazo evitable</div>
-            <div class="kpi-val tnum">$<span data-count="18.4" data-dec="1">0</span><small> M MXN</small></div>
-            <div class="kpi-sub trend-down is-good">retención estimada a 12 meses</div>
+            <div class="kpi-label">Rotación evitable si se corrige</div>
+            <div class="kpi-val tnum"><span data-count="14" data-suffix=" pts">0</span></div>
+            <div class="kpi-sub trend-down is-good">≈ $18.4 M MXN · de 38% a 24%</div>
           </div>
         </div>
 
-        <div class="cols">
-          <div class="card">
-            <div class="card-head">
-              <div><h3>Riesgo de rotación por área</h3><div class="sub">Índice ponderado 0–100 · Resort Pacífico</div></div>
-              <span class="chip warn">2 áreas críticas</span>
-            </div>
-            <div class="card-body">
-              <div class="bars" id="areaBars"></div>
-            </div>
+        <div class="card">
+          <div class="card-head">
+            <div><h3>Causas de salida por área</h3><div class="sub">Descomposición de la rotación de cada área en sus motivos reales · Resort Pacífico</div></div>
+            <span class="chip brand">Diagnóstico causal</span>
           </div>
-
-          <div class="card">
-            <div class="card-head"><div><h3>Precisión del modelo</h3><div class="sub">Validado sobre 24 meses históricos</div></div></div>
-            <div class="card-body">
-              <div class="gauge-wrap">
-                <svg width="170" height="120" viewBox="0 0 170 120">
-                  <path d="M15 110 A70 70 0 0 1 155 110" fill="none" stroke="var(--surface-2)" stroke-width="16" stroke-linecap="round"/>
-                  <path id="gaugeArc" d="M15 110 A70 70 0 0 1 155 110" fill="none" stroke="var(--brand)" stroke-width="16" stroke-linecap="round" stroke-dasharray="220" stroke-dashoffset="220" style="transition:stroke-dashoffset 1.2s ease .2s"/>
-                </svg>
-                <div class="gauge-num tnum" style="margin-top:-34px">87<small>%</small></div>
-                <div style="font-size:12px;color:var(--muted);margin-top:6px">Precisión de predicción (AUC 0.89)</div>
-              </div>
-              <div style="display:flex;gap:10px;margin-top:14px">
-                <div class="senti-pill"><div class="n tnum" style="color:var(--good)">9.2<span style="font-size:12px">wk</span></div><div class="l">Anticipación media</div></div>
-                <div class="senti-pill"><div class="n tnum" style="color:var(--brand)">31</div><div class="l">Señales por perfil</div></div>
-              </div>
-            </div>
+          <div class="card-body">
+            <div class="legend" id="causeLegend"></div>
+            <div class="stack" id="causeBars"></div>
           </div>
         </div>
 
         <div class="card" style="margin-top:16px">
           <div class="card-head">
-            <div><h3>Colaboradores en riesgo — acción sugerida</h3><div class="sub">Ordenados por probabilidad de salida en los próximos 90 días</div></div>
-            <span class="chip brand">Intervención abierta</span>
+            <div><h3>Diagnóstico por área — acción prioritaria</h3><div class="sub">Qué mueve la aguja en cada zona, ordenado por rotación</div></div>
+            <span class="chip brand">Por área, no por persona</span>
           </div>
           <div class="card-body table-scroll">
             <table class="tbl">
-              <thead><tr><th>Colaborador</th><th>Área</th><th>Antigüedad</th><th>Riesgo</th><th>Factor principal</th><th>Acción N3</th></tr></thead>
-              <tbody id="riskTable"></tbody>
+              <thead><tr><th>Área / zona</th><th>Rotación anual</th><th>Causa dominante</th><th>Colab. afectados</th><th>Acción prioritaria N3</th></tr></thead>
+              <tbody id="diagTable"></tbody>
             </table>
           </div>
         </div>
       </section>
 
-      <!-- ======================= ONBOARD ======================= -->
-      <section class="view" id="view-onboard">
+      <!-- ================ ONBOARDING (Módulo 1) ================ -->
+      <section class="view active" id="view-onboard">
         <div class="page-head">
           <div class="eyebrow">Módulo 1 · Educación sintética</div>
           <h1>Conoce tu resort antes de tu primer día</h1>
@@ -525,9 +533,14 @@
       <!-- ======================= PULSE ======================= -->
       <section class="view" id="view-pulse">
         <div class="page-head">
-          <div class="eyebrow">Módulo 2 · Acompañamiento diario</div>
-          <h1>Un pulso vivo de cómo se siente tu gente — por WhatsApp</h1>
-          <p>Un asistente conversacional acompaña al colaborador día con día en el canal que ya usa: WhatsApp. Sin apps nuevas ni contraseñas. Detecta señales de desgaste en el lenguaje y convierte miles de micro-interacciones en un termómetro de satisfacción por persona, turno y área.</p>
+          <div class="eyebrow">Módulo 2 · Acompañamiento & reportes</div>
+          <h1>Acompañamiento diario y buzón anónimo — por WhatsApp</h1>
+          <p>Un asistente acompaña al colaborador en el canal que ya usa: WhatsApp, sin apps nuevas. El check-in de bienestar es personal y con su consentimiento; los reportes de problemas son <b>anónimos y se agregan por zona</b>, para que la gente confíe en reportar sin miedo. El resultado es un termómetro real por zona y turno, no un promedio del hotel.</p>
+        </div>
+
+        <div class="insight">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          <p><b>Confianza por diseño:</b> los reportes de problemas nunca se ligan a un nombre. RH ve tendencias <b>por zona</b> (p. ej. "Cocina, turno noche"), no personas. Es lo que hace que el colaborador se atreva a decir la verdad — y que el dato sirva.</p>
         </div>
 
         <div class="cols">
@@ -572,7 +585,10 @@
         </div>
 
         <div class="card" style="margin-top:16px">
-          <div class="card-head"><div><h3>Señales detectadas esta semana</h3><div class="sub">El asistente escala automáticamente a RH cuando cruza un umbral</div></div></div>
+          <div class="card-head">
+            <div><h3>Reportes anónimos por zona · esta semana</h3><div class="sub">Agregados sin identificar al colaborador — el sistema escala a RH al cruzar un umbral</div></div>
+            <span class="chip"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="margin-right:2px"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Sin identificar</span>
+          </div>
           <div class="card-body">
             <div class="bars" id="signalBars"></div>
           </div>
@@ -674,65 +690,81 @@
     } requestAnimationFrame(step);
   }
 
-  /* ---- predict data ---- */
-  var areas = [
-    {n:'Alimentos y Bebidas', v:78, c:'crit'},
-    {n:'Housekeeping', v:71, c:'crit'},
-    {n:'Recepción / Front', v:54, c:'warn'},
-    {n:'Spa & Wellness', v:39, c:'good'},
-    {n:'Mantenimiento', v:33, c:'good'},
-    {n:'Golf & Actividades', v:26, c:'good'}
+  /* ---- diagnóstico: causas de rotación por área ---- */
+  var causes = [
+    {n:'Dobles turnos / carga', c:'#EE726E'},
+    {n:'Compensación', c:'#E6A63F'},
+    {n:'Falta de crecimiento', c:'#2AB8BE'},
+    {n:'Trato de jefatura', c:'#9d7bd8'},
+    {n:'Reconocimiento', c:'#E0A354'}
   ];
+  // dist = [dobles, compensación, crecimiento, jefatura, reconocimiento] (suma 100)
+  var areasDiag = [
+    {n:'Alimentos y Bebidas', z:'A&B', rot:47, head:34, dist:[41,24,10,7,18], act:'Rebalanceo de fin de semana'},
+    {n:'Housekeeping', z:'Pisos', rot:44, head:41, dist:[38,20,6,9,27], act:'Reconocimiento + pausas activas'},
+    {n:'Recepción / Front', z:'Front', rot:29, head:12, dist:[14,21,35,22,8], act:'Ruta de desarrollo visible'},
+    {n:'Spa & Wellness', z:'Spa', rot:22, head:7, dist:[10,20,30,15,25], act:'Plan de certificaciones'},
+    {n:'Mantenimiento', z:'Manto', rot:19, head:9, dist:[26,34,12,10,18], act:'Revisión de tabulador'},
+    {n:'Golf & Actividades', z:'Golf', rot:17, head:6, dist:[8,28,30,12,22], act:'Mentoría y crecimiento'}
+  ];
+  function domCause(dist){ var mi=0; for(var i=1;i<dist.length;i++) if(dist[i]>dist[mi]) mi=i; return mi; }
   function colorOf(c){ return c==='crit'?'var(--crit)':c==='warn'?'var(--warn)':'var(--good)'; }
-
-  var risk = [
-    {i:'MJ',n:'María Jiménez',r:'Housekeeping · Piso 7',t:'1a 4m',p:91,f:'Dobles turnos sin descanso',a:'Rebalanceo de plantilla',bg:'#c0632f'},
-    {i:'JR',n:'Jorge Ramírez',r:'A&B · Buffet Azul',t:'8 meses',p:87,f:'Compensación bajo mercado',a:'Revisión salarial',bg:'#2f7d9c'},
-    {i:'AL',n:'Ana López',r:'A&B · Room Service',t:'2a 1m',p:84,f:'Pulso en descenso 3 sem',a:'Sesión 1:1 con jefatura',bg:'#7a5aa8'},
-    {i:'CM',n:'Carlos Mendoza',r:'Recepción · Noche',t:'1a 7m',p:79,f:'Sin plan de crecimiento',a:'Ruta de desarrollo',bg:'#2f9c6b'},
-    {i:'DS',n:'Diana Sánchez',r:'Housekeeping · Suites',t:'5 meses',p:76,f:'Onboarding incompleto',a:'Refuerzo de capacitación',bg:'#c0632f'}
-  ];
 
   var predictDone = false;
   function runPredict(){
     document.querySelectorAll('#view-predict [data-count]').forEach(countUp);
-    var arc = document.getElementById('gaugeArc');
-    if(arc){ var pct=0.87; var len=220; arc.style.strokeDashoffset = reduce? (len*(1-pct*0.72)) : ''; setTimeout(function(){ arc.style.strokeDashoffset = len - (len*0.72*pct); },50); }
-    var bc = document.getElementById('areaBars');
-    if(bc && !bc.childElementCount){
-      areas.forEach(function(a){
-        var row=document.createElement('div'); row.className='bar-row';
-        row.innerHTML='<div class="bar-name">'+a.n+'</div><div class="bar-track"><div class="bar-fill" style="background:'+colorOf(a.c)+'"></div></div><div class="bar-val" style="color:'+colorOf(a.c)+'">'+a.v+'</div>';
-        bc.appendChild(row);
-        var fill=row.querySelector('.bar-fill');
-        setTimeout(function(){ fill.style.width=a.v+'%'; }, 120);
+    // leyenda
+    var lg=document.getElementById('causeLegend');
+    if(lg && !lg.childElementCount){
+      causes.forEach(function(c){
+        var el=document.createElement('div'); el.className='legend-item';
+        el.innerHTML='<span class="legend-dot" style="background:'+c.c+'"></span>'+c.n;
+        lg.appendChild(el);
       });
     }
-    var tb=document.getElementById('riskTable');
+    // barras apiladas por área
+    var bc=document.getElementById('causeBars');
+    if(bc && !bc.childElementCount){
+      areasDiag.forEach(function(a){
+        var di=domCause(a.dist);
+        var segs='';
+        a.dist.forEach(function(v,i){
+          segs+='<span class="stack-seg" data-w="'+v+'" style="background:'+causes[i].c+'" title="'+causes[i].n+': '+v+'%"></span>';
+        });
+        var row=document.createElement('div'); row.className='stack-row';
+        row.innerHTML='<div class="stack-name">'+a.n+'<small>Causa: '+causes[di].n+'</small></div>'+
+          '<div class="stack-track">'+segs+'</div>'+
+          '<div class="stack-val" style="color:'+(a.rot>=40?'var(--crit)':a.rot>=28?'var(--warn)':'var(--good)')+'">'+a.rot+'%</div>';
+        bc.appendChild(row);
+        var segEls=row.querySelectorAll('.stack-seg');
+        setTimeout(function(){ segEls.forEach(function(s){ s.style.width=s.getAttribute('data-w')+'%'; }); }, 120);
+      });
+    }
+    // tabla por área (no por persona)
+    var tb=document.getElementById('diagTable');
     if(tb && !tb.childElementCount){
-      risk.forEach(function(e){
-        var col = e.p>=85?'var(--crit)':e.p>=75?'var(--warn)':'var(--good)';
+      areasDiag.forEach(function(a){
+        var di=domCause(a.dist);
+        var col = a.rot>=40?'var(--crit)':a.rot>=28?'var(--warn)':'var(--good)';
         var tr=document.createElement('tr');
         tr.innerHTML=''+
-          '<td><div class="emp"><div class="emp-av" style="background:'+e.bg+'">'+e.i+'</div><div><div class="emp-name">'+e.n+'</div></div></div></td>'+
-          '<td class="emp-role">'+e.r+'</td>'+
-          '<td class="tnum">'+e.t+'</td>'+
-          '<td><div class="risk-cell"><div class="risk-meter"><i style="width:'+e.p+'%;background:'+col+'"></i></div><b class="tnum" style="color:'+col+'">'+e.p+'%</b></div></td>'+
-          '<td class="emp-role">'+e.f+'</td>'+
-          '<td><span class="chip brand">'+e.a+'</span></td>';
+          '<td><div class="emp-name">'+a.n+'</div><div class="emp-role">'+a.head+' colaboradores</div></td>'+
+          '<td><b class="tnum" style="color:'+col+'">'+a.rot+'%</b></td>'+
+          '<td><span class="diag-dom"><span class="sw" style="background:'+causes[di].c+'"></span>'+causes[di].n+' · '+a.dist[di]+'%</span></td>'+
+          '<td class="tnum">'+Math.round(a.head*a.dist[di]/100)+'</td>'+
+          '<td><span class="chip brand">'+a.act+'</span></td>';
         tb.appendChild(tr);
       });
     }
     predictDone=true;
   }
-  runPredict();
 
   /* ---- signal bars (pulse) ---- */
   var signals=[
-    {n:'Fatiga por dobles turnos', v:64, c:'crit'},
-    {n:'Falta de reconocimiento', v:47, c:'warn'},
-    {n:'Fricción con jefatura', v:31, c:'warn'},
-    {n:'Dudas de crecimiento', v:22, c:'good'}
+    {n:'Fatiga por dobles turnos · A&B, Pisos', v:64, c:'crit'},
+    {n:'Falta de reconocimiento · Housekeeping', v:47, c:'warn'},
+    {n:'Fricción con jefatura · Recepción noche', v:31, c:'warn'},
+    {n:'Dudas de crecimiento · Spa, Golf', v:22, c:'good'}
   ];
   var sb=document.getElementById('signalBars');
   signals.forEach(function(a){
